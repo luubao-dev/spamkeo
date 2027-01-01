@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bom Keo">
+<meta name="theme-color" content="#0b0f14">
+<title>BOM KEO TRAINER — FF</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:#0b0f14;color:#e8eef5;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  body{padding:14px 14px 40px;max-width:560px;margin:0 auto;
+    padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+  h1{font-size:19px;margin:0 0 2px}
+  .sub{font-size:12px;color:#7d8b9c;margin-bottom:12px}
+  .tabs{display:flex;gap:6px;margin-bottom:14px}
+  .tabs button{flex:1;padding:10px 4px;font-size:12.5px;border-radius:11px;
+    border:1px solid #1e2a38;background:#111923;color:#8fa1b5;font-weight:600}
+  .tabs button.on{background:#12324a;border-color:#2a6ea8;color:#7fd3ff}
+  .card{background:#111923;border:1px solid #1e2a38;border-radius:14px;
+    padding:14px;margin-bottom:12px}
+  .row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .row label{font-size:13px;color:#9fb2c6;min-width:96px}
+  input[type=range]{flex:1;accent-color:#2a9df4}
+  .val{font-size:13px;font-weight:700;color:#7fd3ff;min-width:54px;text-align:right;
+    font-variant-numeric:tabular-nums}
+  .big{font-size:44px;font-weight:800;text-align:center;
+    font-variant-numeric:tabular-nums;letter-spacing:-1px}
+  .hint{font-size:11.5px;color:#6f8093;line-height:1.5}
+  .btn{display:block;width:100%;padding:14px;border-radius:12px;border:0;
+    font-size:15px;font-weight:700;background:#1b6fb8;color:#fff;margin-top:6px}
+  .btn.alt{background:#1c2836;color:#9fb2c6;border:1px solid #26374a}
+  .btn.red{background:#a32a2a}
+  /* metronome */
+  #pad{position:relative;height:230px;border-radius:14px;background:#0e1620;
+    border:1px solid #1e2a38;display:flex;align-items:center;justify-content:center;
+    overflow:hidden;margin-bottom:12px}
+  #pulse{width:120px;height:120px;border-radius:50%;background:#12324a;
+    border:2px solid #2a6ea8;display:flex;align-items:center;justify-content:center;
+    font-size:16px;font-weight:800;color:#7fd3ff;transition:transform .07s,background .07s}
+  #pulse.hit{transform:scale(1.45);background:#1d6fa8;border-color:#7fd3ff;color:#fff}
+  #pulse.acc{transform:scale(1.7);background:#b4552a;border-color:#ffb37f;color:#fff}
+  /* tap test */
+  #tapzone{height:200px;border-radius:14px;background:#0e1620;border:1px solid #1e2a38;
+    display:flex;align-items:center;justify-content:center;font-size:15px;
+    color:#8fa1b5;user-select:none;font-weight:600}
+  /* hud planner */
+  #stageWrap{display:flex;justify-content:center}
+  #stage{position:relative;background:#0e1620;border:1px solid #2a6ea8;
+    border-radius:12px;overflow:hidden;touch-action:none}
+  .mk{position:absolute;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;
+    font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;
+    text-align:center;line-height:1.15;color:#fff;border:2px solid #fff3;}
+  #mkWall{background:#c2503a88;border-color:#ff8f6b}
+  #mkThrow{background:#2a6ea888;border-color:#7fd3ff}
+  #mkFire{background:#4a5a2a88;border-color:#b6e06a}
+  select,input[type=number]{background:#0e1620;color:#cfe1f2;border:1px solid #26374a;
+    border-radius:9px;padding:8px;font-size:13px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  td{padding:6px 4px;border-bottom:1px solid #1a2532;color:#9fb2c6}
+  td:last-child{text-align:right;color:#7fd3ff;font-weight:700;font-variant-numeric:tabular-nums}
+  .hide{display:none}
+  .ok{color:#6ee7a0}.warn{color:#ffcc66}.bad{color:#ff7a7a}
+</style>
+</head>
+<body>
+
+<h1>🎯 BOM KEO TRAINER</h1>
+<div class="sub">Luyện nhịp ném keo + bố trí HUD · 100% offline · không cần mạng</div>
+
+<div class="tabs">
+  <button id="t1" class="on" onclick="tab(1)">🥁 Nhịp</button>
+  <button id="t2" onclick="tab(2)">⚡ Tốc tay</button>
+  <button id="t3" onclick="tab(3)">📐 HUD</button>
+</div>
+
+<!-- ===== TAB 1: METRONOME ===== -->
+<div id="pane1">
+  <div id="pad"><div id="pulse">SẴN SÀNG</div></div>
+  <div class="card">
+    <div class="row">
+      <label>Nhịp (BPM)</label>
+      <input type="range" id="bpm" min="30" max="150" value="50" step="1">
+      <div class="val" id="bpmV">50</div>
+    </div>
+    <div class="row">
+      <label>Ném mỗi</label>
+      <select id="everyN" style="flex:1">
+        <option value="1">1 nhịp / lần ném</option>
+        <option value="2" selected>2 nhịp / lần ném</option>
+        <option value="4">4 nhịp / lần ném</option>
+      </select>
+    </div>
+    <div class="hint" id="cadHint">Thời gian giữa 2 lần ném: 2.40 s</div>
+    <button class="btn" id="startBtn" onclick="toggleMetro()">▶ BẮT ĐẦU</button>
+  </div>
+  <div class="card">
+    <div class="hint">
+      <b style="color:#9fb2c6">Cách luyện:</b> đặt điện thoại lên bàn, tay giữ đúng 2 ngón như lúc chơi.
+      Mỗi lần vòng tròn <span class="ok">nháy to</span> = 1 lần ném keo → 2 ngón chạm nút Ném.
+      Giữ đúng 20 nhịp không trượt rồi mới tăng BPM.<br>
+      Nhịp 45–55 → 60 → 75 → 90. Tăng khi nào <b>không trượt</b>, đừng tăng khi còn trượt.
+    </div>
+  </div>
+</div>
+
+<!-- ===== TAB 2: TAP TEST ===== -->
+<div id="pane2" class="hide">
+  <div id="tapzone" onclick="tapHit()">CHẠM THẬT NHANH (10 giây)</div>
+  <div class="card">
+    <div class="row"><label>Còn lại</label><div class="val" id="tLeft">10.0s</div></div>
+    <div class="row"><label>Số chạm</label><div class="val" id="tCount">0</div></div>
+    <div class="row"><label>Chạm/giây</label><div class="val" id="tTps">0.00</div></div>
+    <div class="big" id="tVerdict" style="font-size:16px;min-height:22px"></div>
+    <button class="btn alt" onclick="resetTap()">↺ LÀM LẠI</button>
+    <div class="hint" style="margin-top:10px">
+      Chuẩn tham khảo: &lt;4 chạm/s = chậm · 4–6 = khá · &gt;6 = nhanh.
+      Đây là tốc bấm ngón, dùng để biết ngón út có đủ nhanh không.
+    </div>
+  </div>
+</div>
+
+<!-- ===== TAB 3: HUD PLANNER ===== -->
+<div id="pane3" class="hide">
+  <div class="card">
+    <div class="row">
+      <label>Máy</label>
+      <select id="phone" onchange="resizeStage()" style="flex:1">
+        <option value="390x844">iPhone 12/13/14 (390×844pt)</option>
+        <option value="393x852">iPhone 14 Pro/15 (393×852)</option>
+        <option value="430x932">iPhone 15/16 Pro Max (430×932)</option>
+        <option value="375x667">iPhone SE 8 (375×667)</option>
+      </select>
+    </div>
+    <div class="hint" style="margin-bottom:10px">Kéo 3 nút tới đúng chỗ ngón tay đồng chí hay đặt. Toạ độ lưu lại trong máy.</div>
+    <div id="stageWrap">
+      <div id="stage">
+        <div class="mk" id="mkWall" data-k="wall">GLOO<br>WALL</div>
+        <div class="mk" id="mkThrow" data-k="throw">NÉM</div>
+        <div class="mk" id="mkFire" data-k="fire">BẮN</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <table id="coordTbl"></table>
+  </div>
+  <div class="card">
+    <div class="hint">
+      <b style="color:#9fb2c6">Bố trí 4 ngón (claw) cho ném keo:</b><br>
+      • Nút <b>Gloo Wall</b> + <b>Ném</b> nằm <b>cùng nửa trên</b>, kế nhau → 1 ngón trượt là ném được.<br>
+      • Không để 2 nút chồng nhau (dễ ném nhầm khi đang bắn).<br>
+      • Bật <b>Nút bắn riêng</b> + đặt cỡ nút ≈ 65–75% để không bấm trúng Jet/Medkit.<br>
+      • Kéo tâm nhắm (crosshair) lên trên 60% để keo che mắt địch đúng chỗ.
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------- tabs ---------- */
+function tab(n){
+  for(var i=1;i<=3;i++){
+    document.getElementById('pane'+i).classList.toggle('hide', i!==n);
+    document.getElementById('t'+i).classList.toggle('on', i===n);
+  }
+  if(n!==1) stopMetro();
+}
+
+/* ---------- audio ---------- */
+var AC=null;
+function beep(freq,dur,vol){
+  try{
+    if(!AC) AC = new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==='suspended') AC.resume();
+    var o=AC.createOscillator(), g=AC.createGain();
+    o.type='square'; o.frequency.value=freq;
+    g.gain.value=vol;
+    o.connect(g); g.connect(AC.destination);
+    o.start();
+    g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime+dur);
+    o.stop(AC.currentTime+dur+0.02);
+  }catch(e){}
+}
+
+/* ---------- metronome ---------- */
+var mTimer=null, mBeat=0, mOn=false;
+var bpmEl=document.getElementById('bpm'),
+    bpmV=document.getElementById('bpmV'),
+    everyN=document.getElementById('everyN'),
+    cadHint=document.getElementById('cadHint'),
+    pulse=document.getElementById('pulse'),
+    startBtn=document.getElementById('startBtn');
+
+function cadence(){
+  var b=parseInt(bpmEl.value,10), n=parseInt(everyN.value,10);
+  return (60/b)*n;
+}
+function refreshCadence(){
+  bpmV.textContent=bpmEl.value;
+  cadHint.textContent='Thời gian giữa 2 lần ném: '+cadence().toFixed(2)+' s';
+}
+bpmEl.addEventListener('input',function(){
+  refreshCadence();
+  if(mOn){ stopMetro(); startMetro(); }
+});
+everyN.addEventListener('change',function(){
+  refreshCadence();
+  if(mOn){ stopMetro(); startMetro(); }
+});
+refreshCadence();
+
+function flash(el,cls,ms){
+  el.classList.add(cls);
+  setTimeout(function(){ el.classList.remove(cls); }, ms);
+}
+function startMetro(){
+  mOn=true; mBeat=0;
+  startBtn.textContent='■ DỪNG';
+  startBtn.classList.add('red');
+  var interval = 60000/parseInt(bpmEl.value,10);
+  var n = parseInt(everyN.value,10);
+  mTimer=setInterval(function(){
+    mBeat++;
+    var isAccent = (mBeat % n === 0);
+    if(isAccent){
+      pulse.textContent='NÉM!';
+      flash(pulse,'acc',140);
+      beep(880,0.09,0.16);
+      if(navigator.vibrate) navigator.vibrate(30);
+    }else{
+      pulse.textContent=String(mBeat % n);
+      flash(pulse,'hit',90);
+      beep(440,0.04,0.05);
+    }
+  }, interval);
+}
+function stopMetro(){
+  if(mTimer) clearInterval(mTimer);
+  mTimer=null; mOn=false; mBeat=0;
+  pulse.textContent='SẴN SÀNG';
+  pulse.classList.remove('hit','acc');
+  startBtn.textContent='▶ BẮT ĐẦU';
+  startBtn.classList.remove('red');
+}
+function toggleMetro(){ if(mOn) stopMetro(); else startMetro(); }
+
+/* ---------- tap test ---------- */
+var tCount=0, tStart=0, tTimer=null, tRunning=false;
+var tapzone=document.getElementById('tapzone'),
+    tLeft=document.getElementById('tLeft'),
+    tCountEl=document.getElementById('tCount'),
+    tTps=document.getElementById('tTps'),
+    tVerdict=document.getElementById('tVerdict');
+
+function tapHit(){
+  if(!tRunning) return;
+  tCount++;
+  tCountEl.textContent=tCount;
+  var el = tpsNow();
+  tTps.textContent = el.toFixed(2);
+}
+function tpsNow(){
+  var secs = tRunning ? (Date.now()-tStart)/1000 : 0.001;
+  return tCount/Math.max(secs,0.001);
+}
+function startTap(){
+  tCount=0; tRunning=true; tStart=Date.now();
+  tCountEl.textContent='0'; tTps.textContent='0.00';
+  tVerdict.textContent=''; tVerdict.className='big';
+  tapzone.textContent='CHẠM!';
+  tLeft.textContent='10.0s';
+  tTimer=setInterval(function(){
+    var left = 10 - (Date.now()-tStart)/1000;
+    if(left<=0){
+      clearInterval(tTimer); tRunning=false;
+      tLeft.textContent='0.0s';
+      tapzone.textContent='HẾT GIỜ — chạm để xem lại';
+      finishTap();
+    } else {
+      tLeft.textContent=left.toFixed(1)+'s';
+      tTps.textContent=tpsNow().toFixed(2);
+    }
+  }, 100);
+}
+function finishTap(){
+  var v = tCount/10;
+  var txt, cls='big';
+  if(v<4){ txt='CHẬM ('+v.toFixed(2)+' chạm/s) — luyện thêm ngón cái'; cls+=' bad'; }
+  else if(v<6){ txt='KHÁ ('+v.toFixed(2)+' chạm/s) — ổn để ném keo'; cls+=' warn'; }
+  else { txt='NHANH ('+v.toFixed(2)+' chạm/s) — ngón cực nhanh 🔥'; cls+=' ok'; }
+  tVerdict.textContent=txt; tVerdict.className=cls;
+  tVerdict.style.fontSize='14px';
+}
+function resetTap(){
+  if(tTimer) clearInterval(tTimer);
+  tRunning=false; tCount=0;
+  tLeft.textContent='10.0s';
+  tCountEl.textContent='0';
+  tTps.textContent='0.00';
+  tVerdict.textContent=''; tVerdict.style.fontSize='16px';
+  tapzone.textContent='CHẠM THẬT NHANH (10 giây)';
+}
+tapzone.addEventListener('pointerdown', function(){
+  if(!tRunning) startTap();
+});
+
+/* ---------- HUD planner ---------- */
+var phoneEl=document.getElementById('phone'),
+    stage=document.getElementById('stage'),
+    coordTbl=document.getElementById('coordTbl');
+var marks={wall:{x:0.68,y:0.58}, throw:{x:0.85,y:0.58}, fire:{x:0.9,y:0.8}};
+var phoneWH=[390,844];
+
+function loadMarks(){
+  try{
+    var s=localStorage.getItem('bk_marks');
+    if(s){ marks=JSON.parse(s); }
+    var p=localStorage.getItem('bk_phone');
+    if(p){ phoneEl.value=p; }
+  }catch(e){}
+  var parts=phoneEl.value.split('x');
+  phoneWH=[parseInt(parts[0],10), parseInt(parts[1],10)];
+}
+function saveMarks(){
+  try{
+    localStorage.setItem('bk_marks', JSON.stringify(marks));
+    localStorage.setItem('bk_phone', phoneEl.value);
+  }catch(e){}
+}
+function resizeStage(){
+  var parts=phoneEl.value.split('x');
+  phoneWH=[parseInt(parts[0],10), parseInt(parts[1],10)];
+  var w = Math.min(window.innerWidth-60, 300);
+  var h = Math.round(w * phoneWH[1]/phoneWH[0]);
+  stage.style.width=w+'px';
+  stage.style.height=h+'px';
+  drawMarks();
+  saveMarks();
+}
+function drawMarks(){
+  var w=stage.clientWidth, h=stage.clientHeight;
+  for(var k in marks){
+    var el=document.getElementById('mk'+k.charAt(0).toUpperCase()+k.slice(1));
+    if(!el) continue;
+    el.style.left=(marks[k].x*w)+'px';
+    el.style.top=(marks[k].y*h)+'px';
+  }
+  drawTable();
+}
+function drawTable(){
+  var rows=[['Nút Gloo Wall','wall'],['Nút Ném','throw'],['Nút Bắn','fire']];
+  var html='<tr><td><b>Nút</b></td><td><b>X (pt)</b></td><td><b>Y (pt)</b></td></tr>';
+  for(var i=0;i<rows.length;i++){
+    var key=rows[i][1];
+    html+='<tr><td>'+rows[i][0]+'</td><td>'+
+      Math.round(marks[key].x*phoneWH[0])+'</td><td>'+
+      Math.round(marks[key].y*phoneWH[1])+'</td></tr>';
+  }
+  coordTbl.innerHTML=html;
+}
+var dragEl=null;
+stage.addEventListener('pointerdown', function(e){
+  var el=e.target.closest ? e.target.closest('.mk') : null;
+  if(!el) return;
+  dragEl=el;
+  el.setPointerCapture(e.pointerId);
+});
+stage.addEventListener('pointermove', function(e){
+  if(!dragEl) return;
+  var r=stage.getBoundingClientRect();
+  var x=(e.clientX-r.left)/r.width;
+  var y=(e.clientY-r.top)/r.height;
+  x=Math.min(Math.max(x,0.05),0.95);
+  y=Math.min(Math.max(y,0.05),0.95);
+  var k=dragEl.dataset.k;
+  marks[k].x=x; marks[k].y=y;
+  drawMarks();
+});
+stage.addEventListener('pointerup', function(){
+  if(dragEl){ dragEl=null; saveMarks(); }
+});
+stage.addEventListener('pointercancel', function(){
+  dragEl=null;
+});
+
+/* ---------- boot ---------- */
+resetTap();
+loadMarks();
+resizeStage();
+window.addEventListener('resize', resizeStage);
+window.addEventListener('orientationchange', function(){
+  setTimeout(resizeStage, 250);
+});
+</script>
+</body>
+</html>
